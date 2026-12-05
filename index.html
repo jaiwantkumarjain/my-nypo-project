@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board Exam Planner — CBSE Class 12</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- NAV -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">📚</span>
+    <span class="brand-name">BoardPrep</span>
+  </div>
+  <ul class="nav-list">
+    <li><a href="#" class="nav-link active" data-section="dashboard"><span class="ni">🏠</span>Dashboard</a></li>
+    <li><a href="#" class="nav-link" data-section="exams"><span class="ni">📅</span>Exams</a></li>
+    <li><a href="#" class="nav-link" data-section="events"><span class="ni">🗓️</span>Events</a></li>
+    <li><a href="#" class="nav-link" data-section="subjects"><span class="ni">📖</span>Subjects</a></li>
+    <li><a href="#" class="nav-link" data-section="today"><span class="ni">☀️</span>Today's Plan</a></li>
+  </ul>
+  <button class="sidebar-close" id="sidebarClose">✕</button>
+</nav>
+<div class="overlay" id="overlay"></div>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <button class="hamburger" id="hamburger">☰</button>
+  <span class="topbar-title" id="topbarTitle">Dashboard</span>
+  <span class="topbar-date" id="topbarDate"></span>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+  <!-- ===== DASHBOARD ===== -->
+  <section id="dashboard" class="section active">
+    <div class="section-header">
+      <h1>Dashboard</h1>
+      <p class="section-sub">Your exam prep at a glance</p>
+    </div>
+    <!-- Next exam hero -->
+    <div class="card hero-card" id="heroCard">
+      <div class="hero-label">Next Exam</div>
+      <div class="hero-exam-name" id="heroExamName">—</div>
+      <div class="countdown-grid" id="heroCountdown">
+        <div class="countdown-cell"><span class="cd-num" id="cd-days">--</span><span class="cd-label">Days</span></div>
+        <div class="countdown-cell"><span class="cd-num" id="cd-hours">--</span><span class="cd-label">Hours</span></div>
+        <div class="countdown-cell"><span class="cd-num" id="cd-mins">--</span><span class="cd-label">Minutes</span></div>
+      </div>
+      <div class="hero-date" id="heroDate"></div>
+    </div>
+
+    <!-- Warning banners -->
+    <div id="warningsContainer"></div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="statExams">0</div>
+        <div class="stat-label">Total Exams</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statSubjects">0</div>
+        <div class="stat-label">Subjects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statOverallPct">0%</div>
+        <div class="stat-label">Overall Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statDaysLeft">—</div>
+        <div class="stat-label">Days to Next Exam</div>
+      </div>
+    </div>
+
+    <!-- Subject readiness -->
+    <div class="card">
+      <div class="card-title">Subject Readiness</div>
+      <div id="readinessGrid" class="readiness-grid"></div>
+    </div>
+
+    <!-- Upcoming events -->
+    <div class="card">
+      <div class="card-title">Upcoming Events (Next 30 Days)</div>
+      <div id="upcomingEventsList"></div>
+    </div>
+  </section>
+
+  <!-- ===== EXAMS ===== -->
+  <section id="exams" class="section">
+    <div class="section-header">
+      <h1>Exams</h1>
+      <p class="section-sub">Manage your exam schedule</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="addExamBtn">+ Add Exam</button>
+      <button class="btn btn-outline" id="loadPresetBtn">Load CBSE Class 12 Preset</button>
+      <button class="btn btn-danger-outline" id="clearExamsBtn">Clear All</button>
+    </div>
+    <!-- Individual countdowns -->
+    <div id="examCountdownGrid" class="exam-countdown-grid"></div>
+    <!-- Exam list -->
+    <div id="examListContainer"></div>
+  </section>
+
+  <!-- ===== EVENTS ===== -->
+  <section id="events" class="section">
+    <div class="section-header">
+      <h1>Important Events</h1>
+      <p class="section-sub">Practicals, admit cards, results and more</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="addEventBtn">+ Add Event</button>
+    </div>
+    <div id="eventsListContainer"></div>
+  </section>
+
+  <!-- ===== SUBJECTS ===== -->
+  <section id="subjects" class="section">
+    <div class="section-header">
+      <h1>Subjects &amp; Chapters</h1>
+      <p class="section-sub">Track your preparation topic by topic</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="addSubjectBtn">+ Add Subject</button>
+    </div>
+    <div id="subjectsContainer"></div>
+  </section>
+
+  <!-- ===== TODAY ===== -->
+  <section id="today" class="section">
+    <div class="section-header">
+      <h1>Today's Study Plan</h1>
+      <p class="section-sub" id="todayDateLabel"></p>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="addManualTaskBtn">+ Add Today's Task</button>
+    </div>
+    <div id="rescueModeContainer"></div>
+    <div id="manualTasksContainer"></div>
+    <div id="todayPlan"></div>
+  </section>
+
+</main>
+
+<!-- ===== MODALS ===== -->
+<!-- Exam Modal -->
+<div class="modal-backdrop" id="examModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="examModalTitle">Add Exam</h2>
+      <button class="modal-close" data-close="examModalBackdrop">✕</button>
+    </div>
+    <form id="examForm">
+      <input type="hidden" id="examId">
+      <div class="form-group">
+        <label>Subject *</label>
+        <input type="text" id="examSubject" placeholder="e.g. Physics" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="examDate" required>
+        </div>
+        <div class="form-group">
+          <label>Time *</label>
+          <input type="time" id="examTime" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="examNotes" rows="2" placeholder="Syllabus, paper code, etc."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" data-close="examModalBackdrop">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Exam</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-backdrop" id="eventModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="eventModalTitle">Add Event</h2>
+      <button class="modal-close" data-close="eventModalBackdrop">✕</button>
+    </div>
+    <form id="eventForm">
+      <input type="hidden" id="eventId">
+      <div class="form-group">
+        <label>Event Type *</label>
+        <select id="eventType" required>
+          <option value="">Select type…</option>
+          <option value="practical">Practical Exam</option>
+          <option value="admit">Admit Card Release</option>
+          <option value="preboard">Pre-Board Exam</option>
+          <option value="result">Result Day</option>
+          <option value="holiday">Holiday</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <input type="text" id="eventDesc" placeholder="e.g. Physics Practical Exam" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="eventDate" required>
+        </div>
+        <div class="form-group">
+          <label>Time (optional)</label>
+          <input type="time" id="eventTime">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" data-close="eventModalBackdrop">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Subject Modal -->
+<div class="modal-backdrop" id="subjectModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="subjectModalTitle">Add Subject</h2>
+      <button class="modal-close" data-close="subjectModalBackdrop">✕</button>
+    </div>
+    <form id="subjectForm">
+      <input type="hidden" id="subjectId">
+      <div class="form-group">
+        <label>Subject Name *</label>
+        <input type="text" id="subjectName" placeholder="e.g. Chemistry" required>
+      </div>
+      <div class="form-group">
+        <label>Color Tag</label>
+        <div class="color-picker" id="colorPicker">
+          <span class="color-swatch" data-color="#6366f1" style="background:#6366f1"></span>
+          <span class="color-swatch" data-color="#f43f5e" style="background:#f43f5e"></span>
+          <span class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></span>
+          <span class="color-swatch" data-color="#10b981" style="background:#10b981"></span>
+          <span class="color-swatch" data-color="#3b82f6" style="background:#3b82f6"></span>
+          <span class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6"></span>
+          <span class="color-swatch" data-color="#ec4899" style="background:#ec4899"></span>
+          <span class="color-swatch" data-color="#14b8a6" style="background:#14b8a6"></span>
+        </div>
+        <input type="hidden" id="subjectColor" value="#6366f1">
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" data-close="subjectModalBackdrop">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Subject</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Chapter Modal -->
+<div class="modal-backdrop" id="chapterModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="chapterModalTitle">Add Chapter</h2>
+      <button class="modal-close" data-close="chapterModalBackdrop">✕</button>
+    </div>
+    <form id="chapterForm">
+      <input type="hidden" id="chapterId">
+      <input type="hidden" id="chapterSubjectId">
+      <div class="form-group">
+        <label>Chapter / Topic *</label>
+        <input type="text" id="chapterName" placeholder="e.g. Electric Charges and Fields" required>
+      </div>
+      <div class="form-group">
+        <label>Target Completion Date *</label>
+        <input type="date" id="chapterTarget" required>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="chapterPriority">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" data-close="chapterModalBackdrop">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Chapter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirmModalBackdrop">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2>Confirm</h2>
+      <button class="modal-close" data-close="confirmModalBackdrop">✕</button>
+    </div>
+    <p id="confirmMessage" style="padding:0 1.5rem 1rem;color:var(--text-secondary)"></p>
+    <div class="form-actions" style="padding:0 1.5rem 1.5rem">
+      <button class="btn btn-outline" data-close="confirmModalBackdrop">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manual Task Modal -->
+<div class="modal-backdrop" id="manualTaskModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Today's Task</h2>
+      <button class="modal-close" data-close="manualTaskModalBackdrop">✕</button>
+    </div>
+    <form id="manualTaskForm">
+      <div class="form-group">
+        <label>Subject *</label>
+        <input type="text" id="mtSubject" placeholder="e.g. Physics" required>
+      </div>
+      <div class="form-group">
+        <label>Chapter / Topic *</label>
+        <input type="text" id="mtChapter" placeholder="e.g. Electric Flux" required>
+      </div>
+      <div class="form-group">
+        <label>Task Description *</label>
+        <textarea id="mtDesc" rows="2" placeholder="e.g. Solve exercise 1.5 questions 1–10" required></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" data-close="manualTaskModalBackdrop">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
